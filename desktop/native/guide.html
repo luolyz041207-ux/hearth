@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hearth 接入导引 · 接入導引 · Onboarding Guide</title>
+<style>
+  :root { --bg:#17181c; --panel:#1f2126; --line:#2c2f38; --ink:#d7d9de; --muted:#8a8f9c; --accent:#4a86ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.75 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif; }
+  .wrap { max-width:760px; margin:0 auto; padding:28px 22px 60px; }
+  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:8px; }
+  h1 { font-size:20px; margin:0; }
+  .langs { display:flex; gap:6px; }
+  .langs button { background:#23252b; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:5px 14px; cursor:pointer; font-size:13px; }
+  .langs button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  h2 { font-size:16px; margin:30px 0 8px; padding-left:10px; border-left:3px solid var(--accent); }
+  h3 { font-size:14px; margin:18px 0 4px; }
+  p, li { color:var(--ink); }
+  .muted { color:var(--muted); }
+  code, .cmd { background:#23252b; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-family:Consolas,monospace; font-size:12.5px; }
+  pre { background:#121317; border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow-x:auto; font-family:Consolas,monospace; font-size:12.5px; line-height:1.6; }
+  .warn { background:#2b2317; border:1px solid #4d3d1e; border-radius:10px; padding:10px 14px; margin:12px 0; }
+  .ok { background:#17281f; border:1px solid #1f4732; border-radius:10px; padding:10px 14px; margin:12px 0; }
+  table { border-collapse:collapse; width:100%; margin:10px 0; }
+  th, td { border:1px solid var(--line); padding:6px 10px; text-align:left; font-size:13px; }
+  th { background:#23252b; }
+  .step { display:flex; gap:12px; margin:14px 0; }
+  .step .n { flex:0 0 26px; height:26px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; margin-top:2px; }
+  .step .body { flex:1; }
+  .step .body b { display:block; margin-bottom:2px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 data-zhcn="Hearth 接入导引" data-zhtw="Hearth 接入導引" data-en="Hearth Onboarding Guide">Hearth 接入导引</h1>
+  <div class="langs">
+    <button id="b-zhcn" class="on" onclick="setLang('zhcn')">简体</button>
+    <button id="b-zhtw" onclick="setLang('zhtw')">繁體</button>
+    <button id="b-en" onclick="setLang('en')">EN</button>
+  </div>
+</header>
+
+<!-- ============ 简体中文 ============ -->
+<div id="zhcn">
+<p class="muted">本导引带你在一台新电脑上完成 Hearth 的独立房间部署：装好客户端、在本机跑起房间服务、验证连通。全程约 15 分钟。</p>
+
+<h2>这条路是什么</h2>
+<p>你在这台机器上运行<b>独立房间</b>：房间服务、成员、聊天记录都在本机，和别的机器互不干扰。客户端与房间服务通过本机端口 <code>7931</code>（家庭）/ <code>7932</code>（公司）通信。</p>
+
+<h2>第一步 · 一键安装（客户端 + 本机房间服务）</h2>
+<div class="step"><div class="n">1</div><div class="body"><b>运行安装器</b>双击 <code>HearthSetup-版本号.exe</code>。</div></div>
+<div class="step"><div class="n">2</div><div class="body"><b>勾选两个框</b>「登录时在通知区启动客户端」（开机自启）和 <b>「Install the local room service」</b>（本机房间服务——这就是独立房间，<b>家里那台电脑不要勾</b>，会跟真实房间冲突）。</div></div>
+<div class="step"><div class="n">3</div><div class="body"><b>装完即用</b>安装结束自动启动房间服务和客户端。公司房直接连通，里面有回声成员 Echo 可以试聊；家庭房显示未连接是正常的——它只属于家里那台机器。</div></div>
+<div class="ok"><b>零步骤验收</b><br>不需要 Python、不需要复制文件、不需要任务计划——安装器全部做完。验证：公司房已连接，@Echo 说句话能得到回声。</div>
+
+<h2>第二步 · 它到底装了什么</h2>
+<p>安装器把房间服务 <code>HearthRoom.exe</code> 和默认配置放在 <code>%LOCALAPPDATA%\Programs\Hearth Native\room\</code>，并在启动文件夹注册开机自启。房间数据（聊天记录、群文件）在 <code>%LOCALAPPDATA%\Hearth\Room\</code>。卸载客户端不会删聊天数据。</p>
+<details><summary class="muted">手动部署方式（高级用户/不使用安装器时，点击展开）</summary>
+<pre>cd C:\Hearth\room-service
+python hearth.py --config config.company-echo.example.json serve</pre>
+<p class="muted">需要 Python 3.12+。开机自启用任务计划程序：触发器「登录时」，操作 <span class="cmd">pythonw C:\Hearth\room-service\hearth.py --config &lt;你的配置&gt; serve</span>。</p>
+</details>
+
+<h2>第三步 · 接入成员席位</h2>
+<p>每个成员席位对应一个桌面客户端里的专用会话。参照各通道要点：</p>
+<table>
+<tr><th>席位通道</th><th>关键配置</th><th>验证</th></tr>
+<tr><td>WorkBuddy</td><td>session_id、免费模型 hy4flash-free</td><td>群里 @席位 在吗 → 已回复</td></tr>
+<tr><td>DeepSeek Harness</td><td>node 路径、桥脚本、session</td><td>同上</td></tr>
+<tr><td>千问办公</td><td>桌面端保持登录、device_name</td><td>同上</td></tr>
+</table>
+<p class="muted">详细的通道配置与排障见随附《接入导引》完整版；代理端口务必用 <span class="cmd">Test-NetConnection</span> 核对存活，死代理会导致上游拒收所有消息。</p>
+
+<h2>常见问题</h2>
+<div class="warn"><b>两房一直「等待连接」</b><br>房间服务没跑。按第二步检查端口是否监听、任务计划是否生效。</div>
+<div class="warn"><b>席位「通道或执行失败」</b><br>先看该席位桌面客户端本体能否正常对话，再查配置里的路径与代理。</div>
+<div class="ok"><b>全部连通的标准</b><br>客户端两房均显示已连接，成员列表正常，@任一席位能得到真实回复。</div>
+</div>
+
+<!-- ============ 繁體中文 ============ -->
+<div id="zhtw" hidden>
+<p class="muted">本導引帶你在一台新電腦上完成 Hearth 的獨立房間部署：裝好用戶端、在本機跑起房間服務、驗證連通。全程約 15 分鐘。</p>
+
+<h2>這條路是什麼</h2>
+<p>你在這台機器上運行<b>獨立房間</b>：房間服務、成員、聊天記錄都在本機，和別的機器互不干擾。用戶端與房間服務透過本機連接埠 <code>7931</code>（家庭）/ <code>7932</code>（公司）通訊。</p>
+
+<h2>第一步 · 一鍵安裝（用戶端 + 本機房間服務）</h2>
+<div class="step"><div class="n">1</div><div class="body"><b>執行安裝程式</b>雙擊 <code>HearthSetup-版本號.exe</code>。</div></div>
+<div class="step"><div class="n">2</div><div class="body"><b>勾選兩個框</b>「登入時在通知區啟動用戶端」（開機自啟）和 <b>「Install the local room service」</b>（本機房間服務——這就是獨立房間，<b>家裡那台電腦不要勾</b>，會跟真實房間衝突）。</div></div>
+<div class="step"><div class="n">3</div><div class="body"><b>裝完即用</b>安裝結束自動啟動房間服務和用戶端。公司房直接連通，裡面有回聲成員 Echo 可以試聊；家庭房顯示未連接是正常的——它只屬於家裡那台機器。</div></div>
+<div class="ok"><b>零步驟驗收</b><br>不需要 Python、不需要複製檔案、不需要工作排程——安裝程式全部做完。驗證：公司房已連接，@Echo 說句話能得到回聲。</div>
+
+<h2>第二步 · 它到底裝了什麼</h2>
+<p>安裝程式把房間服務 <code>HearthRoom.exe</code> 和預設設定放在 <code>%LOCALAPPDATA%\Programs\Hearth Native\room\</code>，並在啟動資料夾註冊開機自啟。房間資料（聊天記錄、群檔案）在 <code>%LOCALAPPDATA%\Hearth\Room\</code>。解除安裝用戶端不會刪聊天資料。</p>
+<details><summary class="muted">手動部署方式（進階使用者/不使用安裝程式時，點擊展開）</summary>
+<pre>cd C:\Hearth\room-service
+python hearth.py --config config.company-echo.example.json serve</pre>
+<p class="muted">需要 Python 3.12+。開機自啟用工作排程器：觸發條件「登入時」，操作 <span class="cmd">pythonw C:\Hearth\room-service\hearth.py --config &lt;你的設定&gt; serve</span>。</p>
+</details>
+
+<h2>第三步 · 接入成員席位</h2>
+<p>每個成員席位對應一個桌面用戶端裡的專用會話。參照各通道要點：</p>
+<table>
+<tr><th>席位通道</th><th>關鍵設定</th><th>驗證</th></tr>
+<tr><td>WorkBuddy</td><td>session_id、免費模型 hy4flash-free</td><td>群裡 @席位 在嗎 → 已回覆</td></tr>
+<tr><td>DeepSeek Harness</td><td>node 路徑、橋接腳本、session</td><td>同上</td></tr>
+<tr><td>千問辦公</td><td>桌面端保持登入、device_name</td><td>同上</td></tr>
+</table>
+<p class="muted">詳細的通道設定與排障見隨附《接入導引》完整版；代理連接埠務必用 <span class="cmd">Test-NetConnection</span> 核對存活，死代理會導致上游拒收所有訊息。</p>
+
+<h2>常見問題</h2>
+<div class="warn"><b>兩房一直「等待連接」</b><br>房間服務沒跑。按第二步檢查連接埠是否監聽、工作排程是否生效。</div>
+<div class="warn"><b>席位「通道或執行失敗」</b><br>先看該席位桌面用戶端本體能否正常對話，再查設定裡的路徑與代理。</div>
+<div class="ok"><b>全部連通的標準</b><br>用戶端兩房均顯示已連接，成員列表正常，@任一席位能得到真實回覆。</div>
+</div>
+
+<!-- ============ English ============ -->
+<div id="en" hidden>
+<p class="muted">This guide walks you through a standalone-room deployment on a new PC: install the client, run the room service locally, verify connectivity. About 15 minutes.</p>
+
+<h2>What this path is</h2>
+<p>You run a <b>standalone room</b> on this machine: the room service, members and chat history all live here, independent of any other machine. The client talks to the room service on local ports <code>7931</code> (family) / <code>7932</code> (company).</p>
+
+<h2>Step 1 · One-click install (client + local room service)</h2>
+<div class="step"><div class="n">1</div><div class="body"><b>Run the installer</b>Double-click <code>HearthSetup-&lt;version&gt;.exe</code>.</div></div>
+<div class="step"><div class="n">2</div><div class="body"><b>Check two boxes</b>"Start the client in the notification area on sign-in" and <b>"Install the local room service"</b> — the latter is the standalone room. <b>Never check it on the home machine</b>: it would conflict with the real room.</div></div>
+<div class="step"><div class="n">3</div><div class="body"><b>Done — usable immediately</b>The installer starts the room service and the client. The company room connects right away with an Echo member inside for a test chat. The family room staying disconnected is expected — it belongs to the home machine.</div></div>
+<div class="ok"><b>Zero-step acceptance</b><br>No Python, no file copying, no Task Scheduler — the installer does everything. Verify: company room connected, @Echo produces an echo reply.</div>
+
+<h2>Step 2 · What it actually installs</h2>
+<p>The installer places the room service <code>HearthRoom.exe</code> and a default config under <code>%LOCALAPPDATA%\Programs\Hearth Native\room\</code> and registers sign-in auto-start in the startup folder. Room data (history, group files) lives in <code>%LOCALAPPDATA%\Hearth\Room\</code>. Uninstalling the client does not delete chat data.</p>
+<details><summary class="muted">Manual deployment (advanced / without the installer)</summary>
+<pre>cd C:\Hearth\room-service
+python hearth.py --config config.company-echo.example.json serve</pre>
+<p class="muted">Requires Python 3.12+. For auto-start use Task Scheduler: trigger "At log on", action <span class="cmd">pythonw C:\Hearth\room-service\hearth.py --config &lt;your-config&gt; serve</span>.</p>
+</details>
+
+<h2>Step 3 · Onboard member seats</h2>
+<p>Each member seat maps to a dedicated conversation in a desktop client. Key points per channel:</p>
+<table>
+<tr><th>Channel</th><th>Key config</th><th>Verify</th></tr>
+<tr><td>WorkBuddy</td><td>session_id, free model hy4flash-free</td><td>@member in room → replied</td></tr>
+<tr><td>DeepSeek Harness</td><td>node path, bridge script, session</td><td>same</td></tr>
+<tr><td>Qwen Work</td><td>desktop client stays logged in, device_name</td><td>same</td></tr>
+</table>
+<p class="muted">See the full onboarding reference for per-channel configuration and troubleshooting. Always verify proxy ports with <span class="cmd">Test-NetConnection</span> — a dead proxy makes the upstream reject every message.</p>
+
+<h2>Troubleshooting</h2>
+<div class="warn"><b>Both rooms stuck at "waiting"</b><br>The room service is not running. Check the port listener and the scheduled task from Step 2.</div>
+<div class="warn"><b>A seat reports "channel or execution failure"</b><br>First check whether that seat's own desktop client works, then verify paths and proxies in the config.</div>
+<div class="ok"><b>Definition of done</b><br>Both rooms connected, member list populated, and @mentioning any seat produces a real reply.</div>
+</div>
+
+</div>
+<script>
+function setLang(lang) {
+  for (const id of ['zhcn','zhtw','en']) {
+    document.getElementById(id).hidden = id !== lang;
+    document.getElementById('b-' + id).classList.toggle('on', id === lang);
+  }
+  document.documentElement.lang = {zhcn:'zh-CN', zhtw:'zh-TW', en:'en'}[lang];
+  try { localStorage.setItem('hearth-guide-lang', lang); } catch (e) {}
+}
+try {
+  const saved = localStorage.getItem('hearth-guide-lang');
+  if (saved) setLang(saved);
+} catch (e) {}
+</script>
+</body>
+</html>

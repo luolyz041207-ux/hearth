@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
+<title>Hearth · 家里的聊天室</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="会话和成员">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="32" height="32">
+      <div><div class="brand-name">Hearth</div><div class="brand-sub">家里的聊天室</div></div>
+    </div>
+    <div class="side-label">会话</div>
+    <div class="rooms" id="roomList"></div>
+    <div class="side-label">成员</div>
+    <ul class="members" id="members"></ul>
+    <div class="side-foot">
+      <span class="avatar owner" id="ownerAvatar">主</span>
+      <span class="foot-text"><span id="ownerName">主人</span><span class="foot-sub" id="linkState">连接中…</span></span>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <button class="icon-btn menu" id="menuBtn" type="button" aria-label="打开侧栏">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="top-title"><h1 id="title">家庭工程</h1><p id="subtitle">主人说一句，大家各回一句</p></div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="search" type="search" placeholder="搜索消息" aria-label="搜索消息" autocomplete="off">
+      </label>
+      <button class="files-btn" id="filesBtn" type="button" aria-controls="files" aria-expanded="false" title="群文件">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2h6.5A1.5 1.5 0 0 1 20 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/></svg>
+        <span>群文件</span><b id="filesCount" hidden>0</b>
+      </button>
+    </header>
+
+    <div class="code-banner" id="codeBanner" role="status" hidden>
+      <span id="codeBannerText"></span>
+      <span class="code-acts"><button class="mini" id="codeApprove" type="button">批准</button><button class="mini" id="codeRevert" type="button">恢复为已批准版本</button><button class="mini" id="codeAutoStop" type="button" hidden>关闭自动批准</button></span>
+    </div>
+    <section class="feed" id="feed" role="log" aria-live="polite" aria-label="聊天记录">
+      <div class="feed-inner" id="list"></div>
+      <div class="empty" id="empty" hidden>
+        <img src="/favicon.svg" alt="" width="56" height="56">
+        <p>还没有消息，跟大家打个招呼吧。</p>
+      </div>
+    </section>
+
+    <button class="jump" id="jump" type="button" hidden>有新消息 ↓</button>
+
+    <footer class="composer">
+      <div id="topicReply" class="hint" hidden><span id="topicLabel"></span><button id="cancelTopic" type="button" class="more">退出话题</button></div>
+      <div id="activeWork" class="hint" hidden><span id="activeWorkLabel"></span><button id="stopWork" type="button" class="more">强制停止协作</button></div>
+      <div class="typing" id="typing" aria-live="polite"></div>
+      <div class="error" id="error" role="alert" hidden></div>
+      <div class="mention-menu" id="mentionMenu" role="listbox" aria-label="选择要 @ 的成员" hidden></div>
+      <div class="attachments" id="attachments" hidden>
+        <div class="attachment-head"><span>待发送附件 · 单个最多 5 MB</span><button type="button" id="clearAttachments" class="more">全部移除</button></div>
+        <div class="attachment-list" id="attachmentList"></div>
+        <label class="check"><input type="checkbox" id="attachFamily"> 只含家庭资料，不含公司资料</label>
+        <label class="check"><input type="checkbox" id="attachRedacted"> 已检查并去掉密码、密钥和登录凭据</label>
+      </div>
+      <div class="box">
+        <button type="button" class="attach-btn" id="attachBtn" aria-label="添加图片或文件" title="添加图片或文件">＋</button>
+        <input type="file" id="attachInput" multiple hidden accept=".md,.txt,.json,.csv,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.gif">
+        <textarea id="input" rows="1" placeholder="给大家说点什么… 输入 @ 可只叫一位或几位" aria-label="输入消息"></textarea>
+        <button class="send" id="send" type="button" disabled aria-label="发送">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="hint"><span id="recipientHint">群发 · 全员可回复</span><span id="counter"></span><label id="roundsControl" hidden>最多 <input id="workRounds" type="number" min="1" max="50" step="1" value="3" aria-label="协作轮数上限"> 轮</label><select id="replyMode" aria-label="回复模式"><option value="auto">自动判断</option><option value="chat">快速闲聊</option><option value="task">认真任务</option><option value="discuss">讨论</option><option value="collaborate">协作</option></select></div>
+    </footer>
+    <aside class="files" id="files" hidden aria-label="群文件">
+      <div class="files-head">
+        <div><h2>群文件</h2><p>家庭工程资料 · 全员可见 · 成员开聊前会读群档案</p></div>
+        <button class="icon-close" id="filesClose" type="button" aria-label="关闭群文件">×</button>
+      </div>
+      <div class="files-body">
+        <section class="files-sec" id="codeWindowSection" hidden>
+          <div class="sec-title"><span>自动批准窗口</span><button class="mini" id="codeAutoStopInFiles" type="button">关闭</button></div>
+          <p class="code-window-detail" id="codeWindowDetails"></p>
+        </section>
+        <section class="files-sec">
+          <div class="sec-title"><span>成员记忆</span><span class="sec-acts"><button class="mini" id="dailyBtn" type="button">整理今日记忆</button><button class="mini" id="collectBtn" type="button">向全员征集</button></span></div>
+          <ul class="mem-list" id="memList"></ul>
+          <p class="files-msg" id="collectMsg" hidden></p>
+        </section>
+        <section class="files-sec">
+          <div class="sec-title"><span>上传</span></div>
+          <form class="upload" id="uploadForm">
+            <label class="pick"><input type="file" id="fileInput" accept=".md,.txt,.json,.csv,.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.webp,.gif"><span id="pickLabel">选择文件 · 文档或图片</span></label>
+            <div class="upload-row">
+              <select id="fileCategory" aria-label="文件分类"><option value="memory">家庭记忆</option><option value="document">普通文件</option></select>
+              <input id="fileSummary" maxlength="300" placeholder="一句话说明（可选）" aria-label="文件说明">
+            </div>
+            <label class="file-replace">更新自己上传的旧文件（可选）
+              <select id="fileReplace" aria-label="替换的旧群文件"><option value="">新建文件，不替换</option></select>
+            </label>
+            <label class="check"><input type="checkbox" id="familyOnly"> 只含家庭工程资料，不含公司资料</label>
+            <label class="check"><input type="checkbox" id="redacted"> 已去掉密码、密钥和登录凭据</label>
+            <button class="primary" id="uploadBtn" type="submit">上传到群文件</button>
+            <p class="files-msg" id="uploadMsg" hidden></p>
+          </form>
+        </section>
+        <section class="files-sec">
+          <div class="sec-title"><span>当前文件</span><span class="sec-sub" id="filesSub"></span></div>
+          <ul class="file-list" id="fileList"></ul>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <div class="drop-overlay" id="dropOverlay" hidden aria-hidden="true"><span>松开以添加到待发送区<br><small>确认后才会发进群里</small></span></div>
+  <div class="contact-menu" id="contactMenu" role="menu" hidden>
+    <div class="contact-group" id="contactGroup">
+      <button type="button" id="contactParent" role="menuitem" aria-haspopup="menu" aria-expanded="false">联系 <span>›</span></button>
+      <div class="contact-submenu" role="menu" aria-label="联系成员">
+        <button type="button" id="contactMention" role="menuitem">@ 此成员</button>
+        <button type="button" id="contactPrivate" role="menuitem">私聊 <small>预览</small></button>
+      </div>
+    </div>
+  </div>
+  <dialog class="private-preview" id="privatePreview" aria-labelledby="privateTitle">
+    <header><strong id="privateTitle"></strong><button type="button" id="privateClose" class="icon-close" aria-label="关闭私聊预览">×</button></header>
+    <div class="private-empty">私聊界面预览<br><span>暂未开放，消息不会发送给成员。</span></div>
+    <div class="private-compose"><input disabled placeholder="私聊暂不可用" aria-label="私聊输入（暂未开放）"><button type="button" disabled>发送</button></div>
+  </dialog>
+  <dialog class="preview" id="preview" aria-labelledby="previewTitle">
+    <div class="preview-head"><b id="previewTitle"></b><span id="previewMeta"></span><button class="icon-close" id="previewClose" type="button" aria-label="关闭预览">×</button></div>
+    <pre id="previewText"></pre>
+    <img id="previewImage" class="preview-image" alt="" hidden>
+    <div class="preview-foot"><a class="mini" id="previewDownload" href="#">下载原文件</a></div>
+  </dialog>
+</div>
+<script src="/app.js?v=attachments-1"></script>
+</body>
+</html>

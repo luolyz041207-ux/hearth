@@ -1,0 +1,14 @@
+{
+  "host": "127.0.0.1",
+  "port": 7932,
+  "data_dir": "%LOCALAPPDATA%/Hearth/Company Echo Demo",
+  "room": {
+    "id": "company",
+    "title": "Company (Echo demo)",
+    "subtitle": "Local test room without live adapters"
+  },
+  "room_scope": "Echo demo only",
+  "members": [{"name": "Echo", "adapter": "echo"}],
+  "share_wheel_enabled": false,
+  "project_dirs": []
+}

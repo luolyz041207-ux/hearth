@@ -1,0 +1,87 @@
+{
+  "host": "127.0.0.1",
+  "port": 7931,
+  "data_dir": "data",
+  "owner": "主人",
+  "room": {
+    "id": "family",
+    "title": "家庭工程",
+    "subtitle": "主人说一句，大家各回一句"
+  },
+  "reply_timeout_sec": 200,
+  "context_messages": 12,
+  "post_token": "",
+  "members": [
+    {
+      "name": "小满",
+      "avatar": "a",
+      "color": "#d98b4a",
+      "title": "Grok",
+      "adapter": "grok_cli",
+      "options": {
+        "binary": "%USERPROFILE%\\.grok\\bin\\grok.exe",
+        "timeout_sec": 170,
+        "rules": "你在家庭群聊里叫 小满，称呼用户为主人。"
+      }
+    },
+    {
+      "name": "阿茶",
+      "avatar": "茶",
+      "color": "#4a7fd4",
+      "title": "WorkBuddy",
+      "adapter": "workbuddy_native",
+      "options": {
+        "allow_debug_bridge": false,
+        "session_id": "<WorkBuddy 专用群聊会话编号，先阅读 docs/workbuddy-native.md>",
+        "chat_model": "fast-model",
+        "task_model": "hy4std",
+        "chat_thought_level": "enabled",
+        "task_thought_level": "enabled",
+        "timeout_sec": 190
+      }
+    },
+    {
+      "name": "团子",
+      "avatar": "鱼",
+      "color": "#3f9c7c",
+      "title": "DeepSeek Harness",
+      "adapter": "dsh_bridge",
+      "options": {
+        "node": "node",
+        "bridge": "<dsh-bridge.mjs 的路径>",
+        "session": "<DSH 会话编号>",
+        "mode": "steer",
+        "timeout_sec": 30
+      }
+    },
+    {
+      "name": "Devin",
+      "avatar": "D",
+      "color": "#7c5cbf",
+      "title": "Devin",
+      "adapter": "devin_acp",
+      "options": {
+        "binary": "%LOCALAPPDATA%\\Programs\\Devin\\resources\\app\\extensions\\windsurf\\devin\\bin\\devin.exe",
+        "cwd": "<Hearth 仓库路径>",
+        "process_model": "in-process",
+        "timeout_sec": 170,
+        "chat_permission_mode": "readonly",
+        "chat_reply_rules": "用中文回一句话。你是群里的 Devin。不替别人说话。不要改文件，不要跑命令。",
+        "task_reply_rules": "先报结果和核验，未完成就直说；只说自己查到的，不替别人说话，不编数据。"
+      }
+    }
+  ],
+  "project_dirs": [
+    "D:\\\\family-projects\\\\router",
+    "D:\\\\family-projects\\\\notes"
+  ],
+  "code_editors": [
+    "小满"
+  ],
+  "memory_schedule": "23:30",
+  "share_wheel_enabled": false,
+  "owner_facts": [
+    "例：主人确认过的事实写在这里，优先级最高"
+  ],
+  "room_links": []
+}

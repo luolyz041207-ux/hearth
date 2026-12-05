@@ -1,0 +1,10 @@
+<resources>
+    <style name="HearthApp" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#131418</item>
+        <item name="android:colorAccent">#F0A24F</item>
+        <item name="android:statusBarColor">#131418</item>
+        <item name="android:navigationBarColor">#131418</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
